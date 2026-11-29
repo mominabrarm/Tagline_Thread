@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react'
 
+const FRAME_INTERVAL = 1000 / 30
+
 export const FooterWave: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -11,6 +13,9 @@ export const FooterWave: React.FC = () => {
 
     let animId: number
     let time = 0
+    let lastFrameTime = 0
+    let isVisible = false
+    let pageVisible = !document.hidden
 
     const resize = () => {
       if (!canvas) return
@@ -20,8 +25,16 @@ export const FooterWave: React.FC = () => {
     resize()
     window.addEventListener('resize', resize, { passive: true })
 
-    const drawWave = () => {
-      if (!canvas || !ctx) return
+    const drawWave = (timestamp: number) => {
+      if (!isVisible || !pageVisible) return
+      if (timestamp - lastFrameTime < FRAME_INTERVAL) {
+        animId = requestAnimationFrame(drawWave)
+        return
+      }
+
+      const elapsed = lastFrameTime ? timestamp - lastFrameTime : FRAME_INTERVAL
+      lastFrameTime = timestamp
+      time += elapsed * 0.0015
       ctx.clearRect(0, 0, canvas.width, canvas.height)
 
       const cols = Math.floor(canvas.width / 14)
@@ -53,14 +66,35 @@ export const FooterWave: React.FC = () => {
         }
       }
 
-      time += 0.025
       animId = requestAnimationFrame(drawWave)
     }
 
-    drawWave()
+    const observer = new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting
+      if (isVisible && pageVisible) {
+        lastFrameTime = 0
+        animId = requestAnimationFrame(drawWave)
+      } else {
+        cancelAnimationFrame(animId)
+      }
+    })
+    const handleVisibilityChange = () => {
+      pageVisible = !document.hidden
+      if (pageVisible && isVisible) {
+        lastFrameTime = 0
+        animId = requestAnimationFrame(drawWave)
+      } else {
+        cancelAnimationFrame(animId)
+      }
+    }
+
+    observer.observe(canvas)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
       cancelAnimationFrame(animId)
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
       window.removeEventListener('resize', resize)
     }
   }, [])

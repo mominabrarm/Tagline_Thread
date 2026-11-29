@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
@@ -17,7 +17,6 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
-import { NeutronStarTransfer } from '../ui/NeutronStarTransfer'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -82,21 +81,6 @@ export const ThreadEngine: React.FC = () => {
   const fanRef = useRef<HTMLDivElement>(null)
   const bannerRef = useRef<HTMLDivElement>(null)
   const [activeCard, setActiveCard] = useState<number | null>(null)
-  const [poweredCardCount, setPoweredCardCount] = useState(0)
-  const [ignitingCardIndexes, setIgnitingCardIndexes] = useState<number[]>([])
-
-  const handleEnergyActivationChange = useCallback(
-    (count: number, ignitingIndex: number) => {
-      setPoweredCardCount(count)
-      setIgnitingCardIndexes((current) => {
-        const stillPowered = current.filter((index) => index < count)
-        return ignitingIndex >= 0 && !stillPowered.includes(ignitingIndex)
-          ? [...stillPowered, ignitingIndex]
-          : stillPowered
-      })
-    },
-    [],
-  )
 
   useEffect(() => {
     if (reduced || !sectionRef.current) return
@@ -130,9 +114,6 @@ export const ThreadEngine: React.FC = () => {
           duration: 0.75,
           ease: 'power3.out',
           stagger: 0.1,
-          onComplete: () => {
-            window.dispatchEvent(new Event('neutron-star-transfer-layout'))
-          },
           scrollTrigger: {
             trigger: fanRef.current,
             start: 'top 80%',
@@ -163,8 +144,6 @@ export const ThreadEngine: React.FC = () => {
   }, [reduced])
 
   return (
-    <>
-      <NeutronStarTransfer onActivationChange={handleEnergyActivationChange} />
     <section
       ref={sectionRef}
       id="the-engine"
@@ -237,10 +216,6 @@ export const ThreadEngine: React.FC = () => {
                 const isOrange = step.accent === 'orange'
                 const accentColor = isOrange ? '#FF5400' : '#8824FF'
                 const isHovered = activeCard === idx
-                const isPowered = idx < poweredCardCount
-                const isIgniting =
-                  ignitingCardIndexes.includes(idx) && !reduced
-                const energyColor = idx % 2 === 0 ? '#FB5607' : '#8338EC'
                 const placementClass =
                   idx === 3
                     ? 'md:col-start-2'
@@ -253,51 +228,25 @@ export const ThreadEngine: React.FC = () => {
                   <div
                     key={step.num}
                     data-approach-card={step.num}
-                    className={`approach-fan-card group relative col-span-1 min-[480px]:col-span-2 flex aspect-square min-h-0 flex-col justify-between rounded-none p-3 sm:p-4 cursor-pointer transition-all duration-500 ease-out ${placementClass} ${isPowered ? 'approach-energy-powered' : ''} ${isIgniting ? 'approach-energy-ignition' : ''}`}
+                    className={`approach-fan-card group relative col-span-1 min-[480px]:col-span-2 flex aspect-square min-h-0 flex-col justify-between rounded-none p-3 sm:p-4 cursor-pointer transition-all duration-500 ease-out ${placementClass}`}
                     style={{
-                      filter: isPowered
-                        ? 'grayscale(0) brightness(1)'
-                        : 'grayscale(1) brightness(0.72)',
                       background: isHovered
                         ? 'linear-gradient(180deg, rgba(35,39,45,0.88) 0%, rgba(18,20,23,0.92) 100%)'
-                        : isPowered
-                          ? `linear-gradient(180deg, ${energyColor}18 0%, rgba(24,27,31,0.78) 48%, rgba(12,14,16,0.82) 100%)`
-                          : 'linear-gradient(180deg, rgba(24,27,31,0.68) 0%, rgba(12,14,16,0.78) 100%)',
+                        : 'linear-gradient(180deg, rgba(24,27,31,0.68) 0%, rgba(12,14,16,0.78) 100%)',
                       backdropFilter: 'blur(24px)',
                       WebkitBackdropFilter: 'blur(24px)',
                       border: isHovered
                         ? `1px solid ${accentColor}90`
-                        : isPowered
-                          ? `1px solid ${energyColor}90`
-                          : '1px solid rgba(233,236,239,0.11)',
+                        : '1px solid rgba(233,236,239,0.11)',
                       boxShadow: isHovered
                         ? `0 0 35px -5px ${accentColor}55, 0 20px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.18)`
-                        : isPowered
-                          ? `0 0 30px -14px ${energyColor}90, 0 12px 30px rgba(0,0,0,0.35), inset 0 0 24px ${energyColor}14, inset 0 1px 0 rgba(255,255,255,0.08)`
-                          : '0 12px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06)',
+                        : '0 12px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06)',
                       transform: isHovered ? 'scale(1.03)' : 'scale(1)',
                       transformOrigin: 'center center',
                       zIndex: isHovered ? 30 : idx + 1,
                     }}
                     onMouseEnter={() => setActiveCard(idx)}
                     onMouseLeave={() => setActiveCard(null)}
-                    onAnimationEnd={(event) => {
-                      if (
-                        event.target === event.currentTarget &&
-                        event.animationName === 'neutron-card-ignition'
-                      ) {
-                        setIgnitingCardIndexes((current) =>
-                          current.filter((index) => index !== idx),
-                        )
-                      }
-                    }}
-                    onTransitionEnd={(event) => {
-                      if (event.propertyName === 'transform') {
-                        window.dispatchEvent(
-                          new Event('neutron-star-transfer-layout'),
-                        )
-                      }
-                    }}
                   >
                     {/* Top Edge Neon Color Glow */}
                     <div
@@ -310,22 +259,20 @@ export const ThreadEngine: React.FC = () => {
 
                     {/* Atmospheric internal radial glow on hover */}
                     <div
-                      className={`absolute inset-0 rounded-none pointer-events-none transition-opacity duration-500 ${isPowered ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}
+                      className="absolute inset-0 rounded-none pointer-events-none transition-opacity duration-500 opacity-0 group-hover:opacity-100"
                       style={{
-                        background: `radial-gradient(circle at 50% 20%, ${isPowered ? `${energyColor}24` : `${accentColor}18`} 0%, transparent 70%)`,
+                        background: `radial-gradient(circle at 50% 20%, ${accentColor}18 0%, transparent 70%)`,
                       }}
                     />
 
                     {/* Card Content Top: 3D-styled luminous Icon badge */}
                     <div className="relative z-10 flex flex-col items-start gap-2 sm:gap-3">
                       <div
-                        className={`approach-energy-icon flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-300 group-hover:scale-110 sm:h-10 sm:w-10 ${isPowered ? 'approach-energy-icon-powered' : ''}`}
+                        className="flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-300 group-hover:scale-110 sm:h-10 sm:w-10"
                         style={{
                           background: `linear-gradient(135deg, ${accentColor}25 0%, rgba(28,32,36,0.6) 100%)`,
-                          border: `1px solid ${isPowered ? `${energyColor}90` : `${accentColor}50`}`,
-                          boxShadow: isPowered
-                            ? `0 0 22px -4px ${energyColor}90, inset 0 0 12px ${energyColor}18, inset 0 1px 0 rgba(255,255,255,0.15)`
-                            : `0 0 20px -3px ${accentColor}40, inset 0 1px 0 rgba(255,255,255,0.15)`,
+                          border: `1px solid ${accentColor}50`,
+                          boxShadow: `0 0 20px -3px ${accentColor}40, inset 0 1px 0 rgba(255,255,255,0.15)`,
                         }}
                       >
                         <IconComponent
@@ -412,6 +359,5 @@ export const ThreadEngine: React.FC = () => {
         </div>
       </div>
     </section>
-    </>
   )
 }

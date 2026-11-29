@@ -220,8 +220,6 @@ export const HeroAboutExperience: React.FC = () => {
       className="relative w-full"
     >
       <div
-        data-neutron-star-source
-        data-energy-charge="0"
         className="fixed inset-0 z-0 pointer-events-none bg-[#212529]"
         style={{ display: heroActive ? 'block' : 'none' }}
       >
