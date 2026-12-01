@@ -12,13 +12,13 @@ export const CONTACT_CONFIG = {
     address: import.meta.env.VITE_CONTACT_EMAIL || 'studio@taglinethread.com',
     subject: import.meta.env.VITE_EMAIL_SUBJECT || 'Project Inquiry — Tagline-Thread',
   },
+  web3FormsAccessKey: import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim() || '',
   phone: {
     display: import.meta.env.VITE_PHONE_DISPLAY || '+1 (800) 843-9328',
     value: import.meta.env.VITE_PHONE_VALUE || '+18008439328',
   },
   social: {
     instagram: import.meta.env.VITE_SOCIAL_INSTAGRAM || 'https://instagram.com/taglinethread',
-    linkedin: import.meta.env.VITE_SOCIAL_LINKEDIN || 'https://linkedin.com/company/taglinethread',
     twitter: import.meta.env.VITE_SOCIAL_TWITTER || 'https://x.com/taglinethread',
   },
 }

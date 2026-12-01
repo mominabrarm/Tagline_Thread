@@ -23,8 +23,6 @@ export default {
         'manrope':      ['Manrope', 'sans-serif'],
         'grotesk':      ['"Space Grotesk"', 'sans-serif'],
         'sans':         ['Manrope', 'sans-serif'],
-        'geist':        ['Manrope', 'sans-serif'],
-        'syne':         ['"Playfair Display"', 'Georgia', 'serif'],
       },
       animation: {
         'ping-slow':  'ping 2s cubic-bezier(0, 0, 0.2, 1) infinite',

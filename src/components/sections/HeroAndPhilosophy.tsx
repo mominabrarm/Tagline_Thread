@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
@@ -13,6 +13,8 @@ import { AsciiStream } from '../ui/AsciiStream'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 
 gsap.registerPlugin(ScrollTrigger)
+
+const PhilosophyTitleAnimation = lazy(() => import('../ui/PhilosophyTitleAnimation'))
 
 const PHILOSOPHY_PRINCIPLES = [
   {
@@ -66,12 +68,14 @@ const HERO_PHILOSOPHY = [
   },
 ]
 
-export const HeroAboutExperience: React.FC = () => {
+export const HeroAndPhilosophy: React.FC = () => {
   const reduced = useReducedMotion()
   const heroRef = useRef<HTMLElement>(null)
   const heroContentRef = useRef<HTMLDivElement>(null)
   const aboutRef = useRef<HTMLElement>(null)
+  const backgroundRef = useRef<HTMLDivElement>(null)
   const [heroActive, setHeroActive] = useState(true)
+  const [philosophyVisible, setPhilosophyVisible] = useState(false)
 
   // Hero refs
   const tagRef = useRef<HTMLDivElement>(null)
@@ -86,16 +90,51 @@ export const HeroAboutExperience: React.FC = () => {
   const principlesRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const hero = heroRef.current
-    if (!hero) return
+    const section = aboutRef.current
+    if (!section) return
 
-    const observer = new IntersectionObserver(([entry]) => {
-      setHeroActive(entry.isIntersecting)
-    })
-    observer.observe(hero)
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        setPhilosophyVisible(true)
+        observer.disconnect()
+      },
+      { rootMargin: '250px' },
+    )
+    observer.observe(section)
 
     return () => observer.disconnect()
   }, [])
+
+  useEffect(() => {
+    const background = backgroundRef.current
+    const about = aboutRef.current
+    if (!background || !about) return
+
+    const updateBackgroundActivity = (progress: number) => {
+      const shouldBeActive = progress < 1
+      setHeroActive((isActive) =>
+        isActive === shouldBeActive ? isActive : shouldBeActive,
+      )
+    }
+
+    const context = gsap.context(() => {
+      gsap.to(background, {
+        autoAlpha: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: about,
+          start: 'top bottom',
+          end: 'top 44%',
+          scrub: 0.6,
+          onUpdate: (self) => updateBackgroundActivity(self.progress),
+          onRefresh: (self) => updateBackgroundActivity(self.progress),
+        },
+      })
+    }, about)
+
+    return () => context.revert()
+  }, [reduced])
 
   // ─── Hero Staggered GSAP Entrance Animation ───
   useEffect(() => {
@@ -214,13 +253,24 @@ export const HeroAboutExperience: React.FC = () => {
     if (el) el.scrollIntoView({ behavior: 'smooth' })
   }
 
+  const staticPhilosophyTitle = (
+    <h2
+      aria-hidden={philosophyVisible && !reduced}
+      className="flex h-full items-center justify-center text-center font-manrope text-[clamp(1.35rem,6.6vw,5.5rem)] font-semibold leading-none tracking-[-0.06em]"
+    >
+      <span className="text-brand-ash">Tagline-</span>
+      <span className="text-[#FB5607]">Thread</span>
+    </h2>
+  )
+
   return (
     <div
       id="hero-about-experience"
       className="relative w-full"
     >
       <div
-        className="fixed inset-0 z-0 pointer-events-none bg-[#212529]"
+        ref={backgroundRef}
+        className="fixed inset-0 z-0 pointer-events-none"
         style={{ display: heroActive ? 'block' : 'none' }}
       >
         <AsciiStream active={heroActive} className="z-0" />
@@ -385,103 +435,154 @@ export const HeroAboutExperience: React.FC = () => {
         >
           <div className="max-w-7xl mx-auto">
             {/* Section Heading */}
-            <div ref={aboutHeadingRef} className="mb-8 max-w-2xl">              <div className="flex items-center gap-3 mb-4">                <span className="section-label text-muted">
+            <div ref={aboutHeadingRef} className="mb-8">
+              <div className="flex items-center gap-3 mb-4">
+                <span className="section-label text-muted">
                   02 / OUR PHILOSOPHY
                 </span>
                 <div className="w-16 h-0.5 bg-gradient-to-r from-[#FB5607] to-[#8338EC] rounded-full shadow-[0_0_8px_#FB5607]" />
               </div>
-              <h2 className="heading-section text-[clamp(2.4rem,3.8vw,3.6rem)] leading-[1.06] text-brand-ash mb-4">
-                The Beliefs That
-                <br />
-                Shape{' '}
-                <span className="text-[#FB5607] neon-text-orange italic font-normal" style={{ fontStyle: 'italic' }}>
-                  Our
-                </span>{' '}
-                <span className="text-[#8338EC] neon-text-purple italic font-normal" style={{ fontStyle: 'italic' }}>
-                  Work.
-                </span>
-              </h2>
-              <p className="text-body text-[clamp(0.9rem,1vw,1rem)] leading-[1.55] text-muted max-w-lg">
-                A few core beliefs that guide every idea we create, every project we build and every brand we work with.
+              <div className="relative flex h-[112px] w-full items-center justify-center sm:h-[145px] lg:h-[190px]">
+                {reduced || !philosophyVisible ? (
+                  staticPhilosophyTitle
+                ) : (
+                  <>
+                    <h2 className="sr-only">Tagline-Thread</h2>
+                    <Suspense fallback={staticPhilosophyTitle}>
+                      <div
+                        aria-hidden="true"
+                        className="flex h-full w-full -translate-x-[5.5%] items-center justify-center"
+                      >
+                        <PhilosophyTitleAnimation
+                          text="Tagline-"
+                          fontFamily="Manrope"
+                          fontWeight={600}
+                          fontSize={150}
+                          letterSpacing={-0.05}
+                          align="right"
+                          color="#E9ECEF"
+                          accentColor="#FB5607"
+                          reveal="letter"
+                          reach={180}
+                          softness={0.7}
+                          dashLength={4}
+                          dashGap={2}
+                          strokeWidth={1.5}
+                          lineStyle="dashed"
+                          specks={8}
+                          selection
+                          labels={false}
+                          draggable
+                          clickKick={false}
+                          intro="none"
+                          guides={false}
+                          sweep={false}
+                          style={{ width: '55%' }}
+                        />
+                        <PhilosophyTitleAnimation
+                          text="Thread"
+                          fontFamily="Manrope"
+                          fontWeight={600}
+                          fontSize={150}
+                          letterSpacing={-0.05}
+                          align="left"
+                          color="#FB5607"
+                          accentColor="#8338EC"
+                          reveal="letter"
+                          reach={180}
+                          softness={0.7}
+                          dashLength={4}
+                          dashGap={2}
+                          strokeWidth={1.5}
+                          lineStyle="dashed"
+                          specks={8}
+                          selection
+                          labels={false}
+                          draggable
+                          clickKick={false}
+                          intro="none"
+                          guides={false}
+                          sweep={false}
+                          style={{ width: '45%', marginLeft: '-5%' }}
+                        />
+                      </div>
+                    </Suspense>
+                  </>
+                )}
+              </div>
+              <p className="text-body mb-8 max-w-3xl text-[clamp(0.9rem,1vw,1rem)] leading-[1.65] text-muted">
+                We believe every brand has a story worth telling. Our philosophy is to transform ideas into meaningful digital experiences through thoughtful design, creative storytelling and purposeful technology.
               </p>
             </div>
 
-            {/* Two-column layout: visual breathing room on the left, principles on the right */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-              {/* Left Column: Visual breathing room */}
-              <div className="hidden lg:block lg:col-span-5 h-[300px] pointer-events-none" />
+            {/* Four Philosophy Principles in a 2-by-2 grid */}
+            <div ref={principlesRef} className="grid grid-cols-2 gap-x-5 sm:gap-x-8">
+              {PHILOSOPHY_PRINCIPLES.map((p) => {
+                const isOrange = p.accent === 'orange'
+                const accentHex = isOrange ? '#FB5607' : '#8338EC'
+                const IconComponent = p.Icon
 
-              {/* Right Column: Four Philosophy Principles */}
-              <div ref={principlesRef} className="lg:col-span-7 flex flex-col justify-between h-full">
-                <div className="divide-y divide-brand-ash/[0.08]">
-                  {PHILOSOPHY_PRINCIPLES.map((p) => {
-                    const isOrange = p.accent === 'orange'
-                    const accentHex = isOrange ? '#FB5607' : '#8338EC'
-                    const IconComponent = p.Icon
+                return (
+                  <div
+                    key={p.num}
+                    className="philosophy-principle-item group flex flex-col items-start gap-3 border-t border-brand-ash/[0.08] py-4 transition-all duration-300 sm:flex-row sm:gap-4 sm:py-5"
+                  >
+                    {/* Glowing Glass Icon Badge */}
+                    <div
+                      className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl transition-all duration-300 group-hover:scale-105 sm:h-10 sm:w-10"
+                      style={{
+                        background: isOrange
+                          ? 'linear-gradient(135deg, rgba(251,86,7,0.18), rgba(24,27,31,0.7))'
+                          : 'linear-gradient(135deg, rgba(131,56,236,0.18), rgba(24,27,31,0.7))',
+                        backdropFilter: 'blur(16px)',
+                        border: `1px solid ${accentHex}40`,
+                        boxShadow: `0 0 20px -5px ${accentHex}35, inset 0 1px 0 rgba(255,255,255,0.08)`,
+                      }}
+                    >
+                      <IconComponent
+                        size={18}
+                        style={{
+                          color: accentHex,
+                          filter: `drop-shadow(0 0 8px ${accentHex}90)`,
+                        }}
+                      />
+                    </div>
 
-                    return (
-                      <div
-                        key={p.num}
-                        className="philosophy-principle-item group py-3.5 sm:py-4 flex items-start gap-3 transition-all duration-300"
-                      >
-                        {/* Glowing Glass Icon Badge */}
+                    {/* Content Block */}
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5">
+                      <div className="flex items-center gap-2 sm:gap-3">
+                        <span className="font-grotesk text-xs font-semibold tracking-wider text-muted">
+                          {p.num}
+                        </span>
                         <div
-                          className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:scale-105"
+                          className="h-3.5 w-[2px] rounded-full"
                           style={{
-                            background: isOrange
-                              ? 'linear-gradient(135deg, rgba(251,86,7,0.18), rgba(24,27,31,0.7))'
-                              : 'linear-gradient(135deg, rgba(131,56,236,0.18), rgba(24,27,31,0.7))',
-                            backdropFilter: 'blur(16px)',
-                            border: `1px solid ${accentHex}40`,
-                            boxShadow: `0 0 20px -5px ${accentHex}35, inset 0 1px 0 rgba(255,255,255,0.08)`,
+                            background: accentHex,
+                            boxShadow: `0 0 6px ${accentHex}`,
                           }}
-                        >
-                          <IconComponent
-                            size={18}
-                            style={{
-                              color: accentHex,
-                              filter: `drop-shadow(0 0 8px ${accentHex}90)`,
-                            }}
-                          />
-                        </div>
-
-                        {/* Content Block */}
-                        <div className="flex-1 flex flex-col gap-0.5 pt-0.5">
-                          <div className="flex items-center gap-3">
-                            <span className="font-grotesk text-xs text-muted font-semibold tracking-wider">
-                              {p.num}
-                            </span>
-                            <div
-                              className="w-[2px] h-3.5 rounded-full"
-                              style={{
-                                background: accentHex,
-                                boxShadow: `0 0 6px ${accentHex}`,
-                              }}
-                            />
-                            <h3 className="card-heading text-[clamp(1rem,1.3vw,1.2rem)] leading-tight text-brand-ash tracking-tight group-hover:text-brand-ash transition-colors">
-                              {p.title}
-                            </h3>
-                          </div>
-                          <p className="card-desc text-[clamp(0.84rem,1vw,0.95rem)] leading-[1.5] text-muted pl-7">
-                            {p.desc}
-                          </p>
-                        </div>
+                        />
+                        <h3 className="card-heading text-[clamp(0.9rem,1.3vw,1.2rem)] leading-tight tracking-tight text-brand-ash transition-colors group-hover:text-brand-ash">
+                          {p.title}
+                        </h3>
                       </div>
-                    )
-                  })}
-                </div>
+                      <p className="card-desc text-[clamp(0.78rem,1vw,0.95rem)] leading-[1.5] text-muted sm:pl-7">
+                        {p.desc}
+                      </p>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
 
-                {/* Bottom Meta Tags */}
-                <div className="about-meta-tags pt-4 border-t border-brand-ash/[0.08] flex items-center justify-between text-muted font-grotesk text-[10px] tracking-[0.12em] uppercase">
-                  <span>STRATEGY</span>
-                  <span>/</span>
-                  <span>DESIGN</span>
-                  <span>/</span>
-                  <span>TECHNOLOGY</span>
-                  <span>/</span>
-                  <span>TOGETHER</span>
-                </div>
-              </div>
+            {/* Bottom Meta Tags */}
+            <div className="about-meta-tags mt-4 flex flex-wrap items-center justify-start gap-x-2 gap-y-1 border-t border-brand-ash/[0.08] pt-4 font-grotesk text-[9px] uppercase tracking-[0.08em] text-muted sm:gap-x-3 sm:text-[10px] sm:tracking-[0.12em]">
+              <span>STRATEGY</span>
+              <span>/</span>
+              <span>DESIGN</span>
+              <span>/</span>
+              <span>TECHNOLOGY</span>
+              <span>/</span>
+              <span>TOGETHER</span>
             </div>
           </div>
 

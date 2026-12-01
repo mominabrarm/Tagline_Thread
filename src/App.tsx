@@ -1,54 +1,116 @@
-import React from 'react'
+import React, { lazy, Suspense, useEffect, useState } from 'react'
 import { Navbar } from './components/layout/Navbar'
 import { Footer } from './components/layout/Footer'
-import { HeroAboutExperience } from './components/sections/HeroAboutExperience'
-import { ThreadEngine } from './components/sections/ThreadEngine'
+import { HeroAndPhilosophy } from './components/sections/HeroAndPhilosophy'
+import { OurApproach } from './components/sections/OurApproach'
 import { Services } from './components/sections/Services'
 import { Portfolio } from './components/sections/Portfolio'
-import { HowWeWork } from './components/sections/HowWeWork'
+import { WhyTaglineThread } from './components/sections/WhyTaglineThread'
 import { Contact } from './components/sections/Contact'
 import { WhatsAppButton } from './components/ui/WhatsAppButton'
 
+const TopologyField = lazy(() => import('./components/ui/topology-field'))
+
 const App: React.FC = () => {
+  const [topologyVisible, setTopologyVisible] = useState(false)
+  const [topologyMounted, setTopologyMounted] = useState(false)
+
+  useEffect(() => {
+    const philosophySection = document.getElementById('about')
+    if (!philosophySection) return
+
+    let isVisible = false
+    let isMounted = false
+    let updateFrame = 0
+    const updateVisibility = () => {
+      if (updateFrame) return
+
+      updateFrame = window.requestAnimationFrame(() => {
+        updateFrame = 0
+        const shouldBeVisible =
+          philosophySection.getBoundingClientRect().top < window.innerHeight
+        if (shouldBeVisible && !isMounted) {
+          isMounted = true
+          setTopologyMounted(true)
+        }
+        if (shouldBeVisible === isVisible) return
+
+        isVisible = shouldBeVisible
+        setTopologyVisible(shouldBeVisible)
+      })
+    }
+
+    updateVisibility()
+    window.addEventListener('scroll', updateVisibility, { passive: true })
+    window.addEventListener('resize', updateVisibility)
+
+    return () => {
+      window.cancelAnimationFrame(updateFrame)
+      window.removeEventListener('scroll', updateVisibility)
+      window.removeEventListener('resize', updateVisibility)
+    }
+  }, [])
+
   return (
-    <>
-      {/* Floating Navigation Dock */}
-      <Navbar />
+    <div className="relative isolate min-h-screen">
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none fixed inset-0 z-0 overflow-hidden transition-opacity duration-1000 ease-in-out motion-reduce:transition-none ${
+          topologyVisible ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        {topologyMounted && (
+          <Suspense fallback={null}>
+            <TopologyField
+              mode="dark"
+              hue={0}
+              saturation={0.85}
+              brightness={0.75}
+              className="h-full w-full"
+            />
+          </Suspense>
+        )}
+      </div>
 
-      <main id="main-content">
-        {/* Skip-to-main for accessibility */}
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-brand-orange focus:text-[#0C0E10] focus:font-bold"
-        >
-          Skip to main content
-        </a>
+      <div className="relative z-10">
+        {/* Floating Navigation Dock */}
+        <Navbar />
 
-        {/* 01 & 02 // HERO & ABOUT (Continuous Spline 3D Experience) */}
-        <HeroAboutExperience />
+        <main id="main-content">
+          {/* Skip-to-main for accessibility */}
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-brand-orange focus:text-[#0C0E10] focus:font-bold"
+          >
+            Skip to main content
+          </a>
 
-        {/* 03 // OUR APPROACH */}
-        <ThreadEngine />
+          {/* 01 & 02 // HERO & PHILOSOPHY */}
+          <HeroAndPhilosophy />
 
-        {/* 04 // OUR SERVICES */}
-        <Services />
+          {/* 03 // OUR APPROACH */}
+          <OurApproach />
 
-        {/* 05 // OUR WORK */}
-        <Portfolio />
+          {/* 04 // OUR SERVICES */}
+          <Services />
 
-        {/* 06 // WHY TAGLINE-THREAD */}
-        <HowWeWork />
+          {/* 05 // OUR WORK */}
+          <Portfolio />
 
-        {/* CONTACT & INQUIRY */}
-        <Contact />
-      </main>
+          {/* 06 // WHY TAGLINE-THREAD */}
+          <WhyTaglineThread />
 
-      {/* 07 // FOOTER */}
-      <Footer />
+          {/* CONTACT & INQUIRY */}
+          <Contact />
+        </main>
 
-      {/* Floating WhatsApp CTA */}
-      <WhatsAppButton />
-    </>
+        {/* 07 // FOOTER */}
+        <Footer />
+
+        {/* Floating WhatsApp CTA */}
+        <WhatsAppButton />
+      </div>
+    </div>
   )
 }
 

@@ -42,24 +42,41 @@ export const Navbar: React.FC = () => {
   }
 
   useEffect(() => {
-    const updateScrollState = () => {
-      setScrolled(window.scrollY > 80)
+    let updateFrame = 0
+    let previousScrolled = false
+    let previousActive = 'hero'
 
-      const activeLine = window.innerHeight * 0.35
-      let currentSection = NAV_LINKS[0].id
-      for (const link of NAV_LINKS) {
-        const section = document.getElementById(link.id)
-        if (section && section.getBoundingClientRect().top <= activeLine) {
-          currentSection = link.id
+    const updateScrollState = () => {
+      if (updateFrame) return
+
+      updateFrame = window.requestAnimationFrame(() => {
+        updateFrame = 0
+        const nextScrolled = window.scrollY > 80
+        if (nextScrolled !== previousScrolled) {
+          previousScrolled = nextScrolled
+          setScrolled(nextScrolled)
         }
-      }
-      setActive(currentSection)
+
+        const activeLine = window.innerHeight * 0.35
+        let currentSection = NAV_LINKS[0].id
+        for (const link of NAV_LINKS) {
+          const section = document.getElementById(link.id)
+          if (section && section.getBoundingClientRect().top <= activeLine) {
+            currentSection = link.id
+          }
+        }
+        if (currentSection !== previousActive) {
+          previousActive = currentSection
+          setActive(currentSection)
+        }
+      })
     }
 
     updateScrollState()
     window.addEventListener('scroll', updateScrollState, { passive: true })
     window.addEventListener('resize', updateScrollState)
     return () => {
+      window.cancelAnimationFrame(updateFrame)
       window.removeEventListener('scroll', updateScrollState)
       window.removeEventListener('resize', updateScrollState)
     }
@@ -148,9 +165,14 @@ export const Navbar: React.FC = () => {
             }`}
             aria-label="Tagline-Thread — Home"
           >
-            <span className="font-playfair font-bold text-[16px] italic tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-brand-orange to-brand-purple group-hover:scale-105 transition-transform">
-              TT
-            </span>
+            <img
+              src="/logo_screen.webp"
+              alt=""
+              width={40}
+              height={40}
+              draggable={false}
+              className="h-9 w-9 flex-shrink-0 object-contain mix-blend-screen transition-transform duration-300 group-hover:scale-105 sm:h-10 sm:w-10"
+            />
             <span className="font-playfair text-[14.5px] sm:text-[16px] font-semibold text-brand-ash tracking-tight group-hover:text-brand-ash/90 transition-colors">
               Tagline-Thread<sup className="text-[8px] font-normal text-muted ml-0.5 font-manrope">®</sup>
             </span>

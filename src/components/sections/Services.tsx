@@ -283,7 +283,7 @@ export const Services: React.FC = () => {
     <section
       ref={sectionRef}
       id="services"
-      className="relative w-full overflow-hidden bg-[#212529] px-6 py-16 sm:py-20 lg:px-16"
+      className="relative w-full overflow-hidden bg-transparent px-6 py-16 sm:py-20 lg:px-16"
     >
       <div className="mx-auto max-w-7xl">
         <div
@@ -331,7 +331,7 @@ export const Services: React.FC = () => {
                   src={service.image}
                   alt=""
                   aria-hidden="true"
-                  loading={index < 2 ? 'eager' : 'lazy'}
+                  loading="lazy"
                   decoding="async"
                   className="absolute inset-0 h-full w-full object-cover transition-[filter] duration-500"
                   style={{ filter: isDetailsOpen ? 'blur(6px)' : 'blur(0px)' }}

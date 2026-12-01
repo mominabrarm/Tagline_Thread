@@ -20,7 +20,7 @@ export const FooterWave: React.FC = () => {
     const resize = () => {
       if (!canvas) return
       canvas.width = canvas.offsetWidth || window.innerWidth
-      canvas.height = 90
+      canvas.height = 40
     }
     resize()
     window.addEventListener('resize', resize, { passive: true })
@@ -46,9 +46,9 @@ export const FooterWave: React.FC = () => {
 
         for (let row = 0; row < rows; row++) {
           // Double sine wave equations for interference effect
-          const wave1 = Math.sin(col * 0.22 + time * 1.2 + row * 0.4) * 16
-          const wave2 = Math.cos(col * 0.14 - time * 0.9 + row * 0.6) * 12
-          const y = 35 + (row - 2) * 10 + wave1 + wave2
+          const wave1 = Math.sin(col * 0.22 + time * 1.2 + row * 0.4) * 6
+          const wave2 = Math.cos(col * 0.14 - time * 0.9 + row * 0.6) * 4
+          const y = 20 + (row - 2) * 4 + wave1 + wave2
 
           // Interpolate between vibrant neon orange #FF5400 and electric purple #8824FF
           const orangeWeight = 1 - colRatio
@@ -100,8 +100,8 @@ export const FooterWave: React.FC = () => {
   }, [])
 
   return (
-    <div className="w-full h-24 overflow-hidden pointer-events-none my-2">
-      <canvas ref={canvasRef} className="w-full h-24 block" />
+    <div className="w-full h-10 overflow-hidden pointer-events-none my-0">
+      <canvas ref={canvasRef} className="w-full h-10 block" />
     </div>
   )
 }

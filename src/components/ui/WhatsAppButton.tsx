@@ -11,8 +11,6 @@ export const WhatsAppButton: React.FC = () => {
   return (
     <div
       className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-2"
-      onMouseEnter={() => setTooltipVisible(true)}
-      onMouseLeave={() => setTooltipVisible(false)}
     >
       {/* Tooltip */}
       <div
@@ -66,6 +64,10 @@ export const WhatsAppButton: React.FC = () => {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Open WhatsApp conversation with Tagline-Thread"
+          onMouseEnter={() => setTooltipVisible(true)}
+          onMouseLeave={() => setTooltipVisible(false)}
+          onFocus={() => setTooltipVisible(true)}
+          onBlur={() => setTooltipVisible(false)}
           className="w-14 h-14 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 relative"
           style={{
             background: 'linear-gradient(135deg, rgba(34, 38, 42, 0.95) 0%, rgba(18, 20, 22, 0.95) 100%)',

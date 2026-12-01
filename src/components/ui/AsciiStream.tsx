@@ -14,7 +14,7 @@ const ORANGE_HEX = '#fa5608'
 const SOFT_WHITE = '233, 236, 239'
 const WHITE_HEX = '#E9ECEF'
 const TRAIL_COUNT = 70
-const FRAME_INTERVAL = 1000 / 60
+const FRAME_INTERVAL = 1000 / 30
 const TRAIL_OFFSETS = Array.from(
   { length: TRAIL_COUNT },
   (_, index) => 0.02 + 0.95 * ((index + 1) / TRAIL_COUNT) ** 1.35,

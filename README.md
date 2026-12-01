@@ -14,7 +14,7 @@ A complete, production-quality React website for Tagline-Thread, a futuristic cr
 | Build Tool | Vite |
 | Styling | Tailwind CSS v3 |
 | Animations | GSAP + ScrollTrigger |
-| 3D / WebGL | Three.js + React Three Fiber |
+| WebGL effects | OGL + the isolated topology iframe |
 | Icons | Lucide React |
 
 ---
@@ -45,26 +45,25 @@ src/
 │   ├── layout/
 │   │   ├── Navbar.tsx          # Floating pill navbar with mobile menu
 │   │   └── Footer.tsx          # Complete footer with all links
+│   ├── ElectricLogo.jsx        # OGL-powered animated brand mark
 │   ├── sections/
-│   │   ├── Hero.tsx            # Hero with WebGL thread scene
-│   │   ├── About.tsx           # 4-node about section
-│   │   ├── ThreadEngine.tsx    # Interactive thread engine showcase
-│   │   ├── Services.tsx        # 4-service 2×2 grid
-│   │   ├── Portfolio.tsx       # Asymmetric editorial portfolio grid
-│   │   ├── HowWeWork.tsx       # 5-step process timeline
-│   │   └── Contact.tsx         # Contact form + direct channels
-│   ├── three/
-│   │   ├── HeroScene.tsx       # Hero 3D composition (R3F)
-│   │   ├── ThreadScene.tsx     # Thread Engine 3D stages (R3F)
-│   │   └── ThreadObject.tsx    # Reusable 3D objects
+│   │   ├── HeroAndPhilosophy.tsx # Hero and philosophy
+│   │   ├── OurApproach.tsx       # Scroll-linked five-step process
+│   │   ├── Services.tsx          # Service cards and details
+│   │   ├── Portfolio.tsx         # Selected work and case studies
+│   │   ├── WhyTaglineThread.tsx  # Studio differentiators
+│   │   └── Contact.tsx           # Contact form and direct channels
 │   └── ui/
-│       ├── Button.tsx          # Reusable button component
-│       ├── SectionHeading.tsx  # Section header pattern
-│       ├── ServiceCard.tsx     # Service card with hover effects
-│       ├── ProjectCard.tsx     # Portfolio card variants
-│       └── WhatsAppButton.tsx  # Floating WhatsApp CTA
+│       ├── AsciiStream.tsx
+│       ├── CaseStudyModal.tsx
+│       ├── FooterWave.tsx
+│       ├── PhilosophyTitleAnimation.tsx
+│       ├── ProjectCard.tsx
+│       ├── SectionHeading.tsx
+│       ├── topology-field.tsx
+│       └── WhatsAppButton.tsx
 ├── data/
-│   ├── contact.ts             # ⚠️  CONFIGURE BEFORE LAUNCH
+│   ├── contact.ts             # Contact details and form configuration
 │   ├── services.ts            # Service definitions
 │   └── projects.ts            # Portfolio project data
 ├── hooks/
@@ -75,44 +74,16 @@ src/
 
 ---
 
-## ⚠️ Configuration Required Before Launch
+## Configuration
 
-### 1. Contact Details — `src/data/contact.ts`
+Copy `.env.example` to `.env.local` and set your contact details and
+`VITE_WEB3FORMS_ACCESS_KEY`. Configure the same values in your deployment environment;
+do not commit the Web3Forms access key. The contact form submits directly to Web3Forms
+without a custom backend.
+Submissions include the selected disciplines, contact details, project brief, and the
+sender's email as the reply-to address.
 
-Replace every `REPLACE_WITH_*` placeholder:
-
-```ts
-export const CONTACT_CONFIG = {
-  whatsapp: {
-    number:  '919876543210',    // Country code + number, NO plus sign
-    message: 'Hi Tagline-Thread! ...',
-  },
-  email: {
-    address: 'studio@taglinethread.com',
-    subject: 'Project Inquiry — Tagline-Thread',
-  },
-  phone: {
-    display: '+91 98765 43210',
-    value:   '+919876543210',
-  },
-  social: {
-    instagram: 'https://instagram.com/taglinethread',
-    linkedin:  'https://linkedin.com/company/taglinethread',
-    twitter:   'https://twitter.com/taglinethread',
-  },
-}
-```
-
-### 2. Contact Form Backend
-
-The contact form currently shows an error (no backend configured). Integrate one of:
-
-- **[Formspree](https://formspree.io/)** — Free tier, no backend needed
-- **[EmailJS](https://www.emailjs.com/)** — Send emails from client-side JS
-- **[Netlify Forms](https://docs.netlify.com/forms/setup/)** — If hosted on Netlify
-- **Custom API** — Point `handleSubmit` to your endpoint
-
-### 3. Portfolio Assets
+### Portfolio Assets
 
 Replace placeholder visuals in `src/data/projects.ts` and `ProjectCard.tsx`:
 
@@ -131,12 +102,12 @@ Place images in `public/assets/` and reference them as `/assets/project-name.jpg
 
 | Token | Hex | Usage |
 |-------|-----|-------|
-| `brand-bg` | `#212529` | Main background |
+| `brand-bg` | `#0a0c0d` | Main background |
 | `brand-ash` | `#E9ECEF` | Primary text |
-| `brand-orange` | `#FB5607` | CTAs, highlights, thread nodes |
-| `brand-purple` | `#8338EC` | Secondary accents, 3D lighting |
-| `surface-base` | `#16181B` | Sunken panels, sections |
-| `surface-card` | `#2A2E33` | Cards, glassmorphic surfaces |
+| `brand-orange` | `#FF5400` | CTAs and highlights |
+| `brand-purple` | `#8824FF` | Secondary accents |
+| `surface-base` | `#0C0E10` | Sunken panels |
+| `surface-card` | `#181B1F` | Cards |
 | `muted` | `#9BA3AF` | Secondary text, metadata |
 
 ---
@@ -147,11 +118,11 @@ Place images in `public/assets/` and reference them as `/assets/project-name.jpg
 |---|---------|-----|
 | 1 | Navigation | — |
 | 2 | Hero | `#hero` |
-| 3 | About | `#about` |
-| 4 | Thread Engine | `#the-engine` |
+| 3 | Philosophy | `#about` |
+| 4 | Our Approach | `#the-engine` |
 | 5 | Services | `#services` |
-| 6 | Portfolio | `#our-work` |
-| 7 | How We Work | `#process` |
+| 6 | Our Work | `#our-work` |
+| 7 | Why Tagline-Thread | `#process` |
 | 8 | Contact | `#contact` |
 | 9 | Footer | — |
 
@@ -163,10 +134,11 @@ Place images in `public/assets/` and reference them as `/assets/project-name.jpg
 |---------|---------------|
 | Hero entrance | GSAP timeline, staggered fade-up |
 | Section reveals | GSAP ScrollTrigger (once, threshold 80%) |
-| Hero 3D scene | React Three Fiber + camera drift on mouse |
-| Thread Engine | R3F interactive stages, auto-cycling |
+| Our Approach cards | Scroll-linked GSAP animation |
 | Service card hover | CSS mouse-tracking radial gradient |
 | Portfolio reveals | GSAP stagger on scroll |
+| Topology background | One deferred, persistent iframe instance |
+| Electric brand mark | Lazy-loaded OGL canvas effect |
 | Navbar active state | IntersectionObserver |
 | Reduced motion | `useReducedMotion` hook, disables GSAP |
 | WebGL fallback | Static SVG art when WebGL unavailable |
@@ -188,24 +160,12 @@ Place images in `public/assets/` and reference them as `/assets/project-name.jpg
 
 ## Performance Notes
 
-- 3D scenes use `dpr={[1, 1.5]}` (capped at 1.5x for performance)
-- WebGL detected before rendering Canvas
+- Animated canvas effects are deferred until their sections approach
+- Canvas frame rates and pixel density are capped on constrained devices
 - ScrollTrigger instances cleaned up on unmount (`ctx.revert()`)
 - GSAP contexts scoped to component refs
 - Images use `object-cover` with explicit dimensions
 - Tailwind purges unused classes in production build
-
----
-
-## Known Limitations / Incomplete Features
-
-1. **Contact form**: Needs backend integration (see Configuration section)
-2. **Portfolio images**: All placeholder SVG art — replace with real project photos
-3. **Social media URLs**: Currently `#` — update in `contact.ts`
-4. **Phone number**: Placeholder — update in `contact.ts`
-5. **WhatsApp number**: Placeholder — update in `contact.ts`
-6. **Email address**: Placeholder — update in `contact.ts`
-7. **Navbar & Footer logo**: Uses `logo.png` from `/public/logo.png`
 
 ---
 
@@ -219,6 +179,6 @@ npm run preview  # Preview production build
 
 ---
 
-*Built with React, Vite, Tailwind CSS, GSAP, and Three.js*
+*Built with React, Vite, Tailwind CSS, GSAP, and OGL*
 *Tagline-Thread Creative Studio © 2025*
 

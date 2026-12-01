@@ -10,6 +10,9 @@ gsap.registerPlugin(ScrollTrigger)
 
 type FormState = 'idle' | 'loading' | 'success' | 'error'
 
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit'
+const WEB3FORMS_SUBJECT = 'New Project Enquiry | Tagline-Thread Media'
+
 const SERVICES = [
   'Websites',
   'Social Media Management',
@@ -31,10 +34,12 @@ const validateEmail = (email: string) =>
 export const Contact: React.FC = () => {
   const reduced    = useReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
+  const submissionInProgress = useRef(false)
   const [copied, setCopied]       = useState(false)
   const [charCount, setCharCount] = useState(0)
   const [formState, setFormState] = useState<FormState>('idle')
   const [errors, setErrors]       = useState<Partial<Record<keyof FormData, string>>>({})
+  const [submissionError, setSubmissionError] = useState('')
 
   const [form, setForm] = useState<FormData>({
     name: '', email: '', brand: '', services: [], message: '',
@@ -77,19 +82,71 @@ export const Contact: React.FC = () => {
     return Object.keys(errs).length === 0
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (submissionInProgress.current) return
     if (!validate()) return
 
+    if (!CONTACT_CONFIG.web3FormsAccessKey) {
+      setSubmissionError('Web3Forms is not configured for this deployment. Please try again later.')
+      setFormState('error')
+      return
+    }
+
+    const formData = new FormData(e.currentTarget)
+    if (formData.get('botcheck')) return
+
+    formData.append('access_key', CONTACT_CONFIG.web3FormsAccessKey)
+    submissionInProgress.current = true
+    setSubmissionError('')
     setFormState('loading')
 
-    // Simulate async (replace with real API / EmailJS / Formspree integration)
-    await new Promise(r => setTimeout(r, 1200))
+    let response: Response
+    try {
+      response = await fetch(WEB3FORMS_ENDPOINT, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: formData,
+      })
+    } catch {
+      submissionInProgress.current = false
+      setSubmissionError('Could not connect to Web3Forms. Check your connection and try again.')
+      setFormState('error')
+      return
+    }
 
-    // ⚠️  No real backend is configured.
-    // The form will NOT actually send an email until you add an integration.
-    // Options: Formspree, EmailJS, Netlify Forms, or a custom backend endpoint.
-    setFormState('error')
+    let result: unknown
+    try {
+      result = await response.json()
+    } catch {
+      submissionInProgress.current = false
+      setSubmissionError('Web3Forms returned an invalid response. Please try again.')
+      setFormState('error')
+      return
+    }
+
+    const isSuccessful =
+      typeof result === 'object' &&
+      result !== null &&
+      'success' in result &&
+      result.success === true
+    const apiMessage =
+      typeof result === 'object' &&
+      result !== null &&
+      'message' in result &&
+      typeof result.message === 'string'
+        ? result.message
+        : ''
+
+    if (!response.ok || !isSuccessful) {
+      submissionInProgress.current = false
+      setSubmissionError(apiMessage || 'Web3Forms could not process your inquiry. Please try again.')
+      setFormState('error')
+      return
+    }
+
+    submissionInProgress.current = false
+    setFormState('success')
   }
 
   const copyEmail = async () => {
@@ -108,7 +165,7 @@ export const Contact: React.FC = () => {
     <section
       ref={sectionRef}
       id="contact"
-      className="relative w-full py-16 sm:py-20 px-6 lg:px-16 bg-brand-bg overflow-hidden"
+      className="relative w-full py-16 sm:py-20 px-6 lg:px-16 bg-transparent overflow-hidden"
     >
       <div className="max-w-7xl mx-auto space-y-10">
         {/* Header */}
@@ -145,7 +202,11 @@ export const Contact: React.FC = () => {
                   We'll review your project parameters and get back to you within 24 hours.
                 </p>
                 <button
-                  onClick={() => { setFormState('idle'); setForm({ name: '', email: '', brand: '', services: [], message: '' }) }}
+                  onClick={() => {
+                    setFormState('idle')
+                    setForm({ name: '', email: '', brand: '', services: [], message: '' })
+                    setCharCount(0)
+                  }}
                   className="mt-3 px-5 py-2 rounded-full bg-surface-high text-brand-ash font-grotesk text-xs uppercase tracking-wider hover:bg-surface-high/80 transition-colors"
                 >
                   Send Another
@@ -153,6 +214,18 @@ export const Contact: React.FC = () => {
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                <input
+                  type="checkbox"
+                  name="botcheck"
+                  className="hidden"
+                  style={{ display: 'none' }}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                />
+                <input type="hidden" name="subject" value={WEB3FORMS_SUBJECT} />
+                <input type="hidden" name="replyto" value={form.email} />
+                <input type="hidden" name="core_disciplines" value={form.services.join(', ')} />
+
                 {/* Service pills */}
                 <div className="space-y-1.5">
                   <label className="font-grotesk text-[10px] uppercase tracking-wider text-muted font-bold">
@@ -166,6 +239,7 @@ export const Contact: React.FC = () => {
                           key={s}
                           type="button"
                           onClick={() => toggleService(s)}
+                          disabled={isLoading}
                           className={`px-3 py-1.5 rounded-full font-grotesk text-[11px] font-semibold uppercase tracking-wider transition-all duration-200 ${
                             selected
                               ? 'bg-brand-orange text-[#0C0E10] shadow-orange-glow'
@@ -193,6 +267,7 @@ export const Contact: React.FC = () => {
                     <input
                       id="name"
                       type="text"
+                      name="name"
                       required
                       disabled={isLoading}
                       value={form.name}
@@ -209,6 +284,7 @@ export const Contact: React.FC = () => {
                     <input
                       id="email"
                       type="email"
+                      name="email"
                       required
                       disabled={isLoading}
                       value={form.email}
@@ -228,6 +304,7 @@ export const Contact: React.FC = () => {
                   <input
                     id="brand"
                     type="text"
+                    name="brand"
                     disabled={isLoading}
                     value={form.brand}
                     onChange={e => setForm(f => ({ ...f, brand: e.target.value }))}
@@ -246,6 +323,7 @@ export const Contact: React.FC = () => {
                   </div>
                   <textarea
                     id="message"
+                    name="message"
                     rows={3}
                     required
                     disabled={isLoading}
@@ -262,7 +340,7 @@ export const Contact: React.FC = () => {
                   {errors.message && <p className="font-manrope text-xs text-red-400">{errors.message}</p>}
                 </div>
 
-                {/* Error banner */}
+                {/* Submission error */}
                 {formState === 'error' && (
                   <div
                     className="flex items-start gap-2.5 p-3 rounded-lg bg-brand-orange/10"
@@ -270,9 +348,9 @@ export const Contact: React.FC = () => {
                   >
                     <AlertCircle size={15} className="text-brand-orange mt-0.5 flex-shrink-0" />
                     <div>
-                      <p className="font-manrope text-xs text-brand-ash font-semibold">Form not configured</p>
+                      <p className="font-manrope text-xs text-brand-ash font-semibold">Could not send your inquiry</p>
                       <p className="font-manrope text-[11px] text-muted mt-0.5">
-                        No backend integration is set up yet. Please reach out via{' '}
+                        {submissionError || 'Please try again.'} If the issue continues, reach out via{' '}
                         <a href={getWhatsAppUrl()} target="_blank" rel="noopener noreferrer" className="text-brand-orange underline">WhatsApp</a>{' '}
                         or{' '}
                         <a href={getMailtoUrl()} className="text-brand-orange underline">email</a>{' '}
@@ -293,7 +371,7 @@ export const Contact: React.FC = () => {
                              flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {isLoading ? (
-                    <><Loader size={15} className="animate-spin" /> Sending…</>
+                    <><Loader size={15} className="animate-spin" /> Transmitting Enquiry...</>
                   ) : (
                     <><Send size={15} /> Initiate Strategic Dispatch</>
                   )}
