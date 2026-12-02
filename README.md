@@ -55,10 +55,8 @@ src/
 │   │   └── Contact.tsx           # Contact form and direct channels
 │   └── ui/
 │       ├── AsciiStream.tsx
-│       ├── CaseStudyModal.tsx
 │       ├── FooterWave.tsx
 │       ├── PhilosophyTitleAnimation.tsx
-│       ├── ProjectCard.tsx
 │       ├── SectionHeading.tsx
 │       ├── topology-field.tsx
 │       └── WhatsAppButton.tsx
@@ -83,18 +81,58 @@ without a custom backend.
 Submissions include the selected disciplines, contact details, project brief, and the
 sender's email as the reply-to address.
 
-### Portfolio Assets
+The Our Work section currently features the live Vega Miti and Ink&Post websites in
+interactive embedded previews. Visitors can also open either site in a new tab.
 
-Replace placeholder visuals in `src/data/projects.ts` and `ProjectCard.tsx`:
+### Cloudinary project media
 
-| Project | Placeholder | Action |
-|---------|------------|--------|
-| AURA CYBERNETICS | SVG gradient | Add real screenshot |
-| SOLARIS COGNITION | SVG gradient | Add real screenshot |
-| VORTEX AUDIO LABS | SVG gradient | Add real screenshot |
-| CHRONO STUDIO | SVG gradient | Add real screenshot |
+Set `VITE_CLOUDINARY_CLOUD_NAME` in `.env` (and in your hosting provider's environment
+variables) to the Cloudinary cloud name shown in the Cloudinary Console. The Our Work
+gallery builds optimized image and video delivery URLs from this value. This value is
+also listed in `.env.example`.
 
-Place images in `public/assets/` and reference them as `/assets/project-name.jpg`.
+The current Cloudinary Media Library folder layout is:
+
+- `home/Tagline-Thread/images`
+- `home/Tagline-Thread/videos`
+
+The frontend does not have permission to enumerate a Cloudinary folder by its folder
+name. Add each asset's **Public ID** from Cloudinary to the appropriate project's
+`media` array in `src/data/projects.ts`; use `type: 'image'` for images and
+`type: 'video'` for videos. For example, replace a project's empty array with:
+
+```ts
+media: [
+  {
+    type: 'image',
+    publicId: 'replace-with-the-actual-image-public-id',
+    alt: 'Describe the image',
+    desc: 'A short description shown with the selected image.',
+  },
+  {
+    type: 'video',
+    publicId: 'replace-with-the-actual-video-public-id',
+    alt: 'Describe the video',
+    desc: 'A short description shown with the selected video.',
+  },
+],
+```
+
+Use the exact Public ID shown for each asset in Cloudinary; with dynamic folder mode,
+the Media Library folder path and Public ID may differ. For example, the current
+assets in `home/Tagline-Thread/images` and `home/Tagline-Thread/videos` use their
+filename as the Public ID, without the folder prefix. The app builds optimized
+delivery URLs from those IDs, and videos render with player controls.
+
+The browser only needs the cloud name and public asset IDs for delivery. Do not put
+Cloudinary API keys or API secrets in `.env` variables prefixed with `VITE_`, source
+code, or any frontend bundle. They are not needed to display public assets. If you
+need to view API credentials, find the API Key and API Secret in the Cloudinary
+Console's Settings/API Keys page; this current website integration does not use either.
+If you later add authenticated uploads, store them only in a server-side environment
+as `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` (without a `VITE_` prefix). This
+project has no backend to hold them. For the current setup, upload media in the
+Cloudinary Media Library, where you create the folders above.
 
 ---
 

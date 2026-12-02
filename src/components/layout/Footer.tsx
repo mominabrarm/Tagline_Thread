@@ -1,11 +1,9 @@
-import React, { useState } from 'react'
+import React from 'react'
 import {
   ArrowUp,
   Instagram,
   MessageCircle,
   Mail,
-  ArrowRight,
-  Check,
 } from 'lucide-react'
 import { FooterWave } from '../ui/FooterWave'
 import { CONTACT_CONFIG, getMailtoUrl, getWhatsAppUrl } from '../../data/contact'
@@ -37,9 +35,6 @@ const COMPANY_LINKS = [
 ]
 
 export const Footer: React.FC = () => {
-  const [email, setEmail] = useState('')
-  const [subscribed, setSubscribed] = useState(false)
-
   const handleNav = (href: string) => {
     if (href === '#') return
     const el = document.querySelector(href)
@@ -48,16 +43,6 @@ export const Footer: React.FC = () => {
 
   const handleScrollTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!email.trim()) return
-    setSubscribed(true)
-    setTimeout(() => {
-      setEmail('')
-      setSubscribed(false)
-    }, 3000)
   }
 
   return (
@@ -135,8 +120,8 @@ export const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* Column 2: Explore (lg:col-span-2) */}
-          <div className="lg:col-span-2 flex flex-col gap-2">
+          {/* Column 2: Explore */}
+          <div className="lg:col-span-3 flex flex-col gap-2">
             <span className="font-grotesk text-xs font-semibold uppercase tracking-[0.14em] text-[#FF5400]">
               Explore
             </span>
@@ -157,8 +142,8 @@ export const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* Column 3: Services (lg:col-span-3) */}
-          <div className="lg:col-span-3 flex flex-col gap-2">
+          {/* Column 3: Services */}
+          <div className="lg:col-span-5 flex flex-col gap-2">
             <span className="font-grotesk text-xs font-semibold uppercase tracking-[0.14em] text-[#8824FF]">
               Services
             </span>
@@ -179,52 +164,6 @@ export const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* Column 4: Newsletter — Stay in the Loop (lg:col-span-3) */}
-          <div className="col-span-2 lg:col-span-3 flex flex-col gap-2">
-            <div>
-              <h3 className="font-playfair text-lg sm:text-xl font-semibold text-[#E9ECEF] leading-snug">
-                Stay in the{' '}
-                <span className="italic text-[#FF5400] font-normal" style={{ fontStyle: 'italic' }}>
-                  Loop.
-                </span>
-              </h3>
-              <p className="mt-0.5 font-manrope text-[11px] text-[#E9ECEF]/65 leading-relaxed">
-                Get our monthly insights on design, digital culture and building enduring brands.
-              </p>
-            </div>
-
-            {/* Newsletter Pill Input Capsule */}
-            <form onSubmit={handleSubscribe} className="relative w-full">
-              <div
-                className="flex items-center rounded-full p-1.5 pl-4 bg-[#121417] border border-[#E9ECEF]/12 focus-within:border-[#FF5400] transition-colors duration-300"
-                style={{
-                  boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.5)',
-                }}
-              >
-                <Mail size={15} className="text-[#E9ECEF]/40 flex-shrink-0 mr-2" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
-                  required
-                  className="bg-transparent border-none text-xs font-manrope text-[#E9ECEF] placeholder-[#E9ECEF]/35 focus:outline-none w-full"
-                />
-                <button
-                  type="submit"
-                  aria-label="Subscribe to newsletter"
-                  className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-[#0C0E10] bg-gradient-to-r from-[#FF5400] to-[#FFA000] hover:scale-105 transition-transform duration-200 shadow-[0_0_12px_rgba(255,84,0,0.4)]"
-                >
-                  {subscribed ? <Check size={14} /> : <ArrowRight size={14} strokeWidth={2.5} />}
-                </button>
-              </div>
-              {subscribed && (
-                <span className="absolute -bottom-5 left-4 font-manrope text-[10px] text-[#FF5400]">
-                  ✓ Subscribed! Welcome to the loop.
-                </span>
-              )}
-            </form>
-          </div>
         </div>
 
         {/* ── Continuous Glowing Double-Sine Dotted Wave ── */}

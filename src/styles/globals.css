@@ -38,6 +38,15 @@
 }
 
 @layer components {
+  .portfolio-carousel-track {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .portfolio-carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+
   /* ── Complete Website Typography Implementation ─────────────────────── */
   /* 1. Playfair Display: Editorial Headings */
   .heading-hero {

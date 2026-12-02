@@ -10,6 +10,7 @@ interface ImportMetaEnv {
   readonly VITE_SOCIAL_INSTAGRAM?: string
   readonly VITE_SOCIAL_TWITTER?: string
   readonly VITE_WEB3FORMS_ACCESS_KEY?: string
+  readonly VITE_CLOUDINARY_CLOUD_NAME?: string
 }
 
 interface ImportMeta {
