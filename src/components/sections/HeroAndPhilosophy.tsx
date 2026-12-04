@@ -9,12 +9,14 @@ import {
   Users,
   Sprout,
 } from 'lucide-react'
-import { AsciiStream } from '../ui/AsciiStream'
+import { LiveOrb } from '../ui/live-orb'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 
 gsap.registerPlugin(ScrollTrigger)
 
 const PhilosophyTitleAnimation = lazy(() => import('../ui/PhilosophyTitleAnimation'))
+const NeonGlyphs = lazy(() => import('../ui/NeonGlyphs'))
+const HERO_ORB_COLORS = ['#FB5607', '#8338EC', '#E9ECEF']
 
 const PHILOSOPHY_PRINCIPLES = [
   {
@@ -271,9 +273,37 @@ export const HeroAndPhilosophy: React.FC = () => {
       <div
         ref={backgroundRef}
         className="fixed inset-0 z-0 pointer-events-none"
-        style={{ display: heroActive ? 'block' : 'none' }}
+        style={{
+          display: heroActive ? 'block' : 'none',
+          backgroundImage:
+            'radial-gradient(ellipse at 68% 50%, rgba(131,56,236,0.12), transparent 42%), radial-gradient(ellipse at 34% 50%, rgba(251,86,7,0.12), transparent 48%)',
+        }}
       >
-        <AsciiStream active={heroActive} className="z-0" />
+        <Suspense fallback={null}>
+          <NeonGlyphs
+            colors={['#FB5607', '#8338EC', '#E9ECEF']}
+            cellSize={22}
+            depth={7}
+            tilt={25}
+            perspective={60}
+            sway={0.15}
+            speed={0.06}
+            density={0.26}
+            trails={0.08}
+            glow={0.3}
+            flicker={0.12}
+            scramble={0.16}
+            brightness={0.8}
+            fade={0.75}
+            aberration={0.12}
+            opacity={0.6}
+            mouseInteraction={true}
+            burstOnClick={true}
+            paused={!heroActive}
+            dpr={1}
+            className="z-0"
+          />
+        </Suspense>
       </div>
 
       {/* ═══ Content Stream Layer (Hero + About) ═══ */}
@@ -395,8 +425,14 @@ export const HeroAndPhilosophy: React.FC = () => {
               </div>
             </div>
 
-            {/* Right Column: Open focal space for the ASCII light stream */}
-            <div className="lg:col-span-6 relative w-full h-[360px] sm:h-[440px] lg:h-[540px] pointer-events-none" />
+            {/* Right Column: Open focal space for the neon glyph effect */}
+            <div className="lg:col-span-6 relative flex w-full h-[360px] items-center justify-center sm:h-[440px] lg:h-[540px] pointer-events-none">
+              <LiveOrb
+                variant="white"
+                size={280}
+                className="pointer-events-auto"
+              />
+            </div>
           </div>
 
           {/* Bottom Status & Scroll Indicator Bar */}
@@ -454,9 +490,9 @@ export const HeroAndPhilosophy: React.FC = () => {
                         className="flex h-full w-full -translate-x-[5.5%] items-center justify-center"
                       >
                         <PhilosophyTitleAnimation
-                          text="Tagline-"
-                          fontFamily="Manrope"
-                          fontWeight={600}
+                          text="Tagline - "
+                          fontFamily="Seoge UI"
+                          fontWeight={500}
                           fontSize={150}
                           letterSpacing={-0.05}
                           align="right"
@@ -471,18 +507,18 @@ export const HeroAndPhilosophy: React.FC = () => {
                           lineStyle="dashed"
                           specks={8}
                           selection
-                          labels={false}
+                          labels={true}
                           draggable
-                          clickKick={false}
+                          clickKick={true}
                           intro="none"
-                          guides={false}
-                          sweep={false}
+                          guides={true}
+                          sweep={true}
                           style={{ width: '55%' }}
                         />
                         <PhilosophyTitleAnimation
                           text="Thread"
-                          fontFamily="Manrope"
-                          fontWeight={600}
+                          fontFamily="Seoge UI"
+                          fontWeight={500}
                           fontSize={150}
                           letterSpacing={-0.05}
                           align="left"
@@ -497,12 +533,12 @@ export const HeroAndPhilosophy: React.FC = () => {
                           lineStyle="dashed"
                           specks={8}
                           selection
-                          labels={false}
+                          labels={true}
                           draggable
-                          clickKick={false}
+                          clickKick={true}
                           intro="none"
-                          guides={false}
-                          sweep={false}
+                          guides={true}
+                          sweep={true}
                           style={{ width: '45%', marginLeft: '-5%' }}
                         />
                       </div>
