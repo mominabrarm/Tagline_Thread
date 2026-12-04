@@ -8,7 +8,7 @@ export default {
     extend: {
       colors: {
         // Brand Palette - Volcanic Ash (Darker near-black dominant & hyper-saturated accents)
-        'brand-bg':        '#101519',
+        'brand-bg':        '#0a0c0d',
         'brand-ash':       '#E9ECEF',
         'brand-orange':    '#FF5400',
         'brand-purple':    '#8824FF',
@@ -23,8 +23,6 @@ export default {
         'manrope':      ['Manrope', 'sans-serif'],
         'grotesk':      ['"Space Grotesk"', 'sans-serif'],
         'sans':         ['Manrope', 'sans-serif'],
-        'geist':        ['Manrope', 'sans-serif'],
-        'syne':         ['"Playfair Display"', 'Georgia', 'serif'],
       },
       animation: {
         'ping-slow':  'ping 2s cubic-bezier(0, 0, 0.2, 1) infinite',
