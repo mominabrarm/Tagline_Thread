@@ -31,3 +31,6 @@ dist-ssr
 # OS generated files
 .DS_Store
 Thumbs.db
+
+*.zip
+/TAGLINE_THREAD_AI_CONTEXT.md

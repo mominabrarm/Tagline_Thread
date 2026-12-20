@@ -17,7 +17,7 @@
 
     <meta
       name="description"
-      content="Tagline-Thread Media is a creative digital agency offering website design and development, branding, social media management, and digital marketing for growing businesses."
+      content="Tagline-Thread Media is a creative digital agency for custom web design, branding, social media management, and digital marketing that helps businesses grow."
     />
 
     <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -106,7 +106,20 @@
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main
+        aria-label="Tagline-Thread Media"
+        style="min-height:100vh;display:grid;place-content:center;padding:2rem;background:#0c0e10;color:#e9ecef;font-family:Manrope,Arial,sans-serif"
+      >
+        <h1 style="max-width:48rem;margin:0;font-size:clamp(2.5rem,7vw,5.5rem);line-height:1.05">
+          Ideas deserve an identity.
+        </h1>
+        <p style="max-width:38rem;color:#adb5bd;line-height:1.7">
+          Weaving creativity, strategy and technology into digital experiences
+          that make brands unforgettable.
+        </p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
