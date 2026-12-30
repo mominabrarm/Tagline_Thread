@@ -19,6 +19,7 @@ dist-ssr
 !.env.example
 
 # Editor and IDE directories
+.agents/
 .vscode/*
 !.vscode/extensions.json
 .idea
